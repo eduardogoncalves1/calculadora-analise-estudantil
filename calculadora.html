@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Análise Estudantil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --primary-hover: #5a52d5;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #ffffff;
+            --text-color: #2d3436;
+            --success-color: #00b894;
+            --warning-color: #fdcb6e;
+            --danger-color: #ff7675;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            width: 90%;
+            max-width: 480px;
+            transition: transform 0.3s ease;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .config-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dfe6e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            background-color: #fdfdfd;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        .nota-row {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .nota-input-group {
+            flex: 1;
+        }
+
+        .peso-input-group {
+            flex: 0.4;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1.5rem;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 99, 255, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        small {
+            color: #b2bec3;
+            font-size: 0.8rem;
+        }
+
+        /* Estilos do Card de Resultado */
+        #resultado-card {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #resultado-card h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.4rem;
+        }
+
+        #resultado-card p {
+            margin: 0;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .aprovado {
+            background-color: #e6fffa;
+            color: #00b894;
+            border: 2px solid #00b894;
+        }
+
+        .recuperacao {
+            background-color: #fffbf0;
+            color: #d69e2e;
+            border: 2px solid #fdcb6e;
+        }
+
+        .reprovado {
+            background-color: #fff5f5;
+            color: #d63031;
+            border: 2px solid #ff7675;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Calculadora Análise Estudantil</h2>
+        
+        <!-- Configurações Iniciais -->
+        <div class="form-group config-row">
+            <div>
+                <label for="metodo">Período:</label>
+                <select id="metodo" onchange="gerarCampos()">
+                    <option value="4">Bimestral (4 Notas)</option>
+                    <option value="3">Trimestral (3 Notas)</option>
+                </select>
+            </div>
+            <div>
+                <label for="tipoMedia">Tipo de Média:</label>
+                <select id="tipoMedia" onchange="gerarCampos()">
+                    <option value="simples">Simples</option>
+                    <option value="ponderada">Ponderada</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="mediaMinima">Média para Aprovação:</label>
+            <input type="number" id="mediaMinima" min="0" max="10" step="0.1" value="7.0">
+        </div>
+
+        <!-- Container onde as notas serão geradas -->
+        <div id="notas-container"></div>
+
+        <div class="form-group">
+            <label for="faltas">Número de Faltas:</label>
+            <input type="number" id="faltas" min="0" placeholder="Total de faltas no semestre">
+        </div>
+        
+        <!-- Regra explicita para o usuário -->
+        <small style="color: #666; display: block; margin-bottom: 10px;">
+            * Limite máximo de faltas: 15
+        </small>
+
+        <button onclick="calcularSituacao()">Analisar Situação</button>
+
+        <div id="resultado-card">
+            <h3 id="status-titulo"></h3>
+            <p id="status-detalhe"></p>
+        </div>
+    </div>
+
+    <script>
+        // Inicializa os campos ao carregar a página
+        document.addEventListener('DOMContentLoaded', gerarCampos);
+
+        function gerarCampos() {
+            const container = document.getElementById('notas-container');
+            const qtdNotas = parseInt(document.getElementById('metodo').value);
+            const tipoMedia = document.getElementById('tipoMedia').value;
+            
+            container.innerHTML = ''; // Limpa campos anteriores
+
+            for (let i = 1; i <= qtdNotas; i++) {
+                let html = `<div class="form-group nota-row">`;
+                
+                // Campo da Nota
+                html += `
+                    <div class="nota-input-group">
+                        <label>Nota ${i}:</label>
+                        <input type="number" class="input-nota" min="0" max="10" step="0.1" placeholder="0 a 10">
+                    </div>
+                `;
+
+                // Campo do Peso (apenas se for Ponderada)
+                if (tipoMedia === 'ponderada') {
+                    html += `
+                        <div class="peso-input-group">
+                            <label>Peso:</label>
+                            <input type="number" class="input-peso" min="1" value="1" placeholder="Peso">
+                        </div>
+                    `;
+                }
+
+                html += `</div>`;
+                container.insertAdjacentHTML('beforeend', html);
+            }
+        }
+
+        function calcularSituacao() {
+            // 1. Captura dos elementos do DOM
+            const inputsNotas = document.querySelectorAll('.input-nota');
+            const inputsPesos = document.querySelectorAll('.input-peso');
+            const faltasInput = document.getElementById('faltas');
+            const mediaMinimaInput = document.getElementById('mediaMinima');
+            const tipoMedia = document.getElementById('tipoMedia').value;
+            
+            const card = document.getElementById('resultado-card');
+            const titulo = document.getElementById('status-titulo');
+            const detalhe = document.getElementById('status-detalhe');
+
+            // 2. Conversão dos valores (Parse)
+            const faltas = parseInt(faltasInput.value);
+            const mediaMinima = parseFloat(mediaMinimaInput.value);
+            
+            let somaNotas = 0;
+            let somaPesos = 0;
+            let erroValidacao = false;
+
+            // Loop para calcular a média baseada nos campos gerados
+            inputsNotas.forEach((input, index) => {
+                const nota = parseFloat(input.value);
+                
+                if (isNaN(nota) || nota < 0 || nota > 10) {
+                    erroValidacao = true;
+                }
+
+                if (tipoMedia === 'ponderada') {
+                    const peso = parseFloat(inputsPesos[index].value) || 1;
+                    somaNotas += nota * peso;
+                    somaPesos += peso;
+                } else {
+                    somaNotas += nota;
+                    somaPesos++; // Na média simples, o divisor é a quantidade de notas
+                }
+            });
+
+            // 3. Validação básica (Evitar campos vazios ou inválidos)
+            if (erroValidacao || isNaN(faltas) || isNaN(mediaMinima)) {
+                alert("Por favor, preencha todas as notas (0-10) e faltas corretamente.");
+                return;
+            }
+
+            // 4. Lógica de Negócio (O Toque de Analista)
+            const media = somaNotas / somaPesos;
+            const limiteFaltas = 15; // Regra de negócio definida
+
+            // Limpa classes anteriores do card
+            card.className = ''; 
+            card.style.display = 'block';
+
+            // 5. Condicionais e Manipulação do DOM
+            
+            // Prioridade 1: Checar Faltas (Regra impeditiva)
+            if (faltas > limiteFaltas) {
+                card.classList.add('reprovado');
+                titulo.innerText = "Reprovado por Faltas";
+                detalhe.innerText = `Média: ${media.toFixed(1)} | Faltas: ${faltas} (Limite: ${limiteFaltas})`;
+            } 
+            // Prioridade 2: Checar Notas
+            else if (media >= mediaMinima) {
+                card.classList.add('aprovado');
+                titulo.innerText = "Aprovado";
+                detalhe.innerText = `Parabéns! Sua média foi ${media.toFixed(1)}.`;
+            } 
+            else if (media >= (mediaMinima - 2.5)) { // Margem dinâmica para recuperação
+                card.classList.add('recuperacao');
+                titulo.innerText = "Em Recuperação";
+                detalhe.innerText = `Sua média foi ${media.toFixed(1)}. É necessário fazer prova final.`;
+            } 
+            else {
+                card.classList.add('reprovado');
+                titulo.innerText = "Reprovado por Nota";
+                detalhe.innerText = `Sua média foi ${media.toFixed(1)}, abaixo do mínimo exigido.`;
+            }
+        }
+    </script>
+</body>
+</html>
